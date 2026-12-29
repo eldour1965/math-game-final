@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e3c72">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Μαθηματική Πρόκληση</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;width:100%;overflow:hidden;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#222}
+body{
+  background:#1e3c72;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(126,58,242,0.35) 0%, transparent 45%),
+    radial-gradient(circle at 80% 20%, rgba(34,211,238,0.25) 0%, transparent 40%),
+    radial-gradient(circle at 65% 85%, rgba(236,72,153,0.30) 0%, transparent 45%),
+    radial-gradient(circle at 15% 80%, rgba(34,197,94,0.20) 0%, transparent 40%),
+    linear-gradient(135deg,#1e3c72 0%,#2a5298 50%,#7e3af2 100%);
+  background-size:100% 100%;
+  background-attachment:fixed;
+  transition:background 0.6s ease;
+}
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px),
+    radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size:44px 44px, 88px 88px;
+  background-position:0 0, 22px 22px;
+  opacity:0.6;
+}
+body::after{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cg fill='%23ffffff' opacity='0.15'%3E%3Ccircle cx='50' cy='60' r='1.5'/%3E%3Ccircle cx='150' cy='120' r='1'/%3E%3Ccircle cx='280' cy='80' r='1.5'/%3E%3Ccircle cx='340' cy='200' r='1'/%3E%3Ccircle cx='80' cy='250' r='1.5'/%3E%3Ccircle cx='200' cy='320' r='1'/%3E%3Ccircle cx='320' cy='340' r='1.5'/%3E%3Ccircle cx='370' cy='60' r='1'/%3E%3Ccircle cx='120' cy='360' r='1'/%3E%3Ccircle cx='250' cy='180' r='1'/%3E%3C/g%3E%3Cg fill='%23fbbf24' opacity='0.25'%3E%3Cpath d='M 60 150 l 3 8 l 8 3 l -8 3 l -3 8 l -3 -8 l -8 -3 l 8 -3 z'/%3E%3Cpath d='M 300 250 l 2 6 l 6 2 l -6 2 l -2 6 l -2 -6 l -6 -2 l 6 -2 z'/%3E%3Cpath d='M 180 40 l 2 6 l 6 2 l -6 2 l -2 6 l -2 -6 l -6 -2 l 6 -2 z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:400px 400px;
+  opacity:0.7;
+}
+body.theme-space{background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#7c3aed 100%)}
+body.theme-forest{background:linear-gradient(135deg,#14532d 0%,#166534 50%,#65a30d 100%)}
+body.theme-ocean{background:linear-gradient(135deg,#0c4a6e 0%,#0369a1 50%,#22d3ee 100%)}
+body.theme-sunset{background:linear-gradient(135deg,#7c2d12 0%,#ea580c 50%,#facc15 100%)}
+body.theme-candy{background:linear-gradient(135deg,#831843 0%,#be185d 50%,#f472b6 100%)}
+#app{position:relative;width:100%;height:100%;z-index:1}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:10px;overflow:hidden}
+.screen.active{display:flex}
+.panel{background:rgba(255,255,255,0.97);border-radius:20px;padding:16px;max-width:520px;width:100%;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,0.4);max-height:96vh;overflow-y:auto}
+.title{font-size:22px;font-weight:900;text-align:center;background:linear-gradient(135deg,#1e3c72,#7e3af2);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.subtitle{text-align:center;color:#666;font-size:13px;margin-bottom:12px;line-height:1.4}
+.player-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.player-card{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#eef2ff,#f5f0ff);border:2px solid #d8d0ff;border-radius:14px;padding:9px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.player-card:hover{box-shadow:0 6px 18px rgba(126,58,242,.25)}
+.player-card:active{transform:scale(.98)}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7e3af2,#2a5298);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0}
+.player-info{flex:1;min-width:0}
+.player-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-meta{font-size:11px;color:#666;margin-top:1px}
+.card-btn{background:transparent;border:none;font-size:15px;cursor:pointer;padding:5px 6px;border-radius:8px;flex-shrink:0}
+.card-btn:hover{background:rgba(0,0,0,.06)}
+.card-btn.danger{color:#d33}
+.new-player-form{display:flex;gap:6px;margin-top:6px}
+.text-input{flex:1;padding:10px 11px;border-radius:12px;border:2px solid #d8d0ff;font-size:14px;font-family:inherit;outline:none;min-width:0}
+.text-input:focus{border-color:#7e3af2}
+.btn{padding:10px 15px;border-radius:12px;border:none;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s;touch-action:manipulation}
+.btn-primary{background:linear-gradient(135deg,#7e3af2,#2a5298);color:#fff;box-shadow:0 6px 18px rgba(126,58,242,.35)}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{background:#eef2ff;color:#2a5298;border:2px solid #d8d0ff}
+.btn-danger{background:#fee2e2;color:#b91c1c;border:2px solid #fecaca}
+#bigBtn.active{
+  background:linear-gradient(135deg,#22c55e,#16a34a)!important;
+  color:#fff!important;
+  border-color:#16a34a!important;
+  box-shadow:0 4px 12px rgba(34,197,94,.5)!important;
+  font-weight:900!important;
+}
+.table-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.table-btn{aspect-ratio:1;border-radius:16px;border:3px solid #7e3af2;background:#fff;font-size:22px;font-weight:900;color:#7e3af2;cursor:pointer;font-family:inherit;transition:transform .15s,background .15s,color .15s;touch-action:manipulation}
+.table-btn:hover{background:#7e3af2;color:#fff;transform:translateY(-2px)}
+.table-btn:active{transform:translateY(0)}
+.table-btn.big{grid-column:span 2;aspect-ratio:auto;padding:14px 0;font-size:17px}
+.table-btn.t3{border-color:#3b82f6;color:#3b82f6}
+.table-btn.t3:hover{background:#3b82f6;color:#fff}
+.table-btn.t4{border-color:#22c55e;color:#22c55e}
+.table-btn.t4:hover{background:#22c55e;color:#fff}
+.table-btn.t5{border-color:#f97316;color:#f97316}
+.table-btn.t5:hover{background:#f97316;color:#fff}
+.table-btn.t6{border-color:#a855f7;color:#a855f7}
+.table-btn.t6:hover{background:#a855f7;color:#fff}
+.table-btn.t7{border-color:#ec4899;color:#ec4899}
+.table-btn.t7:hover{background:#ec4899;color:#fff}
+.table-btn.t8{border-color:#eab308;color:#ca8a04}
+.table-btn.t8:hover{background:#eab308;color:#fff}
+.table-btn.t9{border-color:#7e3af2;color:#7e3af2;background:linear-gradient(135deg,#fff,#f5f0ff)}
+.table-btn.t9:hover{background:#7e3af2;color:#fff}
+#screen-game{padding:0}
+.game-top{display:flex;justify-content:space-around;gap:4px;padding:4px 82px 4px 6px;background:rgba(255,255,255,.95);border-bottom:2px solid #d8d0ff;flex-shrink:0;position:relative}
+.stat-box{flex:1;text-align:center;padding:3px 2px;background:linear-gradient(135deg,#eef2ff,#f5f0ff);border-radius:8px;max-width:130px}
+.stat-box .label{font-size:8px;text-transform:uppercase;letter-spacing:.3px;color:#666;font-weight:700;line-height:1}
+.stat-box .value{font-size:14px;font-weight:900;color:#2a5298;line-height:1.1;margin-top:1px}
+.stat-box.lives .value{color:#e11d48;font-weight:900}
+.stat-box.stars .value{color:#f59e0b}
+.stat-box.levelscore .value{color:#16a34a}
+.pause-btn{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7e3af2,#2a5298);color:#fff;border:none;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(126,58,242,.4);touch-action:manipulation;z-index:10}
+.pause-btn:hover{transform:scale(1.08)}
+.mute-btn{position:absolute;top:4px;right:40px;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(245,158,11,.4);touch-action:manipulation;z-index:10}
+.mute-btn:hover{transform:scale(1.08)}
+.mute-btn.muted{background:linear-gradient(135deg,#6b7280,#4b5563)}
+.game-area{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation}
+#gameCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.target-box{position:absolute;z-index:5;background:linear-gradient(135deg,#7e3af2,#2a5298);color:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:900;text-align:center;box-shadow:0 10px 30px rgba(126,58,242,.4),0 0 0 5px rgba(255,255,255,.35);padding:6px;line-height:1.1}
+.target-box.pulse{animation:pulse .5s ease}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+.target-box.score-blink{animation:scoreBlink .7s ease 3}
+@keyframes scoreBlink{
+  0%,100%{transform:scale(1);background:linear-gradient(135deg,#7e3af2,#2a5298);box-shadow:0 10px 30px rgba(126,58,242,.4),0 0 0 5px rgba(255,255,255,.35)}
+  50%{transform:scale(1.18);background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 10px 30px rgba(34,197,94,.6),0 0 0 6px rgba(255,255,255,.5)}
+}
+.target-box.timeout-alert{background:linear-gradient(135deg,#dc2626,#991b1b)!important;box-shadow:0 10px 30px rgba(220,38,38,.6),0 0 0 5px rgba(255,255,255,.6)!important}
+.arrow-btn{position:absolute;background:#fff;color:#2a5298;border:3px solid #7e3af2;border-radius:14px;font-weight:900;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;box-shadow:0 4px 14px rgba(126,58,242,.25);transition:transform .15s,background .15s,color .15s,opacity .3s;touch-action:manipulation;text-align:center;padding:3px;line-height:1.05;animation:arrowFloat 2.4s ease-in-out infinite;flex-direction:column;overflow:hidden}
+@keyframes arrowFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.02)}}
+.arrow-btn:hover:not(:disabled){transform:scale(1.05);animation:none}
+.arrow-btn:active:not(:disabled){transform:scale(.97);animation:none}
+.arrow-btn:disabled{cursor:default;animation:none}
+.arrow-btn.t3{background:linear-gradient(135deg,#dbeafe,#93c5fd);border-color:#3b82f6;color:#1e40af}
+.arrow-btn.t4{background:linear-gradient(135deg,#dcfce7,#86efac);border-color:#22c55e;color:#166534}
+.arrow-btn.t5{background:linear-gradient(135deg,#ffedd5,#fdba74);border-color:#f97316;color:#9a3412}
+.arrow-btn.t6{background:linear-gradient(135deg,#f3e8ff,#d8b4fe);border-color:#a855f7;color:#6b21a8}
+.arrow-btn.t7{background:linear-gradient(135deg,#fce7f3,#f9a8d4);border-color:#ec4899;color:#9d174d}
+.arrow-btn.t8{background:linear-gradient(135deg,#fef9c3,#fde047);border-color:#eab308;color:#854d0e}
+.arrow-btn.t9{background:linear-gradient(135deg,#ffffff,#f0e8ff);border-color:#7e3af2;color:#2a5298}
+.arrow-btn.correct{background:#22c55e!important;color:#fff!important;border-color:#16a34a!important;animation:flyOut .7s ease forwards}
+@keyframes flyOut{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}30%{opacity:1;transform:translate(calc(var(--dx)*0.3),calc(var(--dy)*0.3)) scale(1.15) rotate(15deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0.4) rotate(45deg)}}
+.arrow-btn.wrong{background:#ef4444!important;color:#fff!important;border-color:#dc2626!important;animation:wrongFlash .35s ease 2}
+@keyframes wrongFlash{0%,100%{opacity:1}50%{opacity:.25}}
+.arrow-btn.hint-pulse{animation:hintPulse .7s ease infinite}
+@keyframes hintPulse{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.15)}50%{box-shadow:0 0 0 6px rgba(245,158,11,.75),0 4px 14px rgba(0,0,0,.15)}}
+.arrow-btn.timeout-reveal{background:linear-gradient(135deg,#fde047,#f59e0b)!important;color:#7c2d12!important;border-color:#d97706!important;animation:timeoutReveal .6s ease infinite;z-index:20}
+@keyframes timeoutReveal{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 6px rgba(245,158,11,.6),0 0 20px rgba(245,158,11,.8)}
+  50%{transform:scale(1.12);box-shadow:0 0 0 12px rgba(245,158,11,.4),0 0 30px rgba(245,158,11,1)}
+}
+.game-bottom{display:flex;justify-content:space-around;gap:6px;padding:8px;background:rgba(255,255,255,.95);border-top:2px solid #d8d0ff;flex-shrink:0}
+.bottom-btn{flex:1;max-width:170px;padding:9px 5px;border-radius:12px;border:2px solid #7e3af2;background:#fff;color:#7e3af2;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;touch-action:manipulation;transition:background .15s,color .15s}
+.bottom-btn:hover{background:#7e3af2;color:#fff}
+.bottom-btn:active{transform:scale(.97)}
+.bottom-btn.hint-btn{border-color:#f59e0b;color:#d97706}
+.bottom-btn.hint-btn:hover{background:#f59e0b;color:#fff}
+.bottom-btn.hint-btn:disabled{opacity:.5;cursor:default}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:14px;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:22px;padding:20px 16px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:modalIn .3s ease;max-height:90vh;overflow-y:auto}
+@keyframes modalIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-title{font-size:19px;font-weight:900;color:#2a5298;margin-bottom:8px}
+.modal-text{font-size:14px;color:#444;margin-bottom:14px;line-height:1.5}
+.modal-buttons{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.modal-buttons .btn{min-width:95px}
+.animal-display{width:100%;max-width:220px;aspect-ratio:1;margin:8px auto;background:linear-gradient(135deg,#f5f0ff,#eef2ff);border-radius:20px;padding:10px;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 8px rgba(126,58,242,.1)}
+.animal-display svg{width:100%;height:100%;display:block}
+.puzzle-progress{font-size:11px;color:#666;text-align:center;margin-top:4px;font-weight:600}
+.levelup-overlay{position:fixed;inset:0;z-index:150;background:linear-gradient(135deg,#7e3af2,#2a5298,#1e3c72);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;color:#fff;animation:modalIn .4s ease}
+.levelup-overlay.show{display:flex}
+.levelup-title{font-size:24px;font-weight:900;margin-bottom:8px}
+.levelup-animal{width:55vmin;height:55vmin;max-width:300px;max-height:300px;background:rgba(255,255,255,.18);border-radius:22px;padding:12px;margin-bottom:12px;animation:bounceIn .6s ease;display:flex;align-items:center;justify-content:center;overflow:hidden}
+@keyframes bounceIn{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.levelup-animal svg{width:100%;height:100%}
+.levelup-animal img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
+.levelup-message{font-size:clamp(15px,4vw,20px);font-weight:800;margin-bottom:12px;padding:0 8px;line-height:1.35}
+.levelup-stars{font-size:24px;margin-bottom:12px}
+.legend-badge{display:inline-block;background:rgba(255,255,255,.25);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:8px}
+.timer-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:4px;width:70%;height:12px;background:rgba(255,255,255,.35);border-radius:6px;overflow:hidden;z-index:5;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2),inset 0 1px 2px rgba(0,0,0,.15)}
+.timer-bar-fill{height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);width:100%;transition:width .1s linear,background .3s;border-radius:6px;box-shadow:0 0 8px rgba(34,197,94,.5)}
+.timer-bar-fill.warn{background:linear-gradient(90deg,#f59e0b,#d97706);box-shadow:0 0 8px rgba(245,158,11,.5)}
+.timer-bar-fill.danger{background:linear-gradient(90deg,#ef4444,#dc2626);box-shadow:0 0 8px rgba(239,68,68,.5)}
+.star-rain{position:fixed;inset:0;pointer-events:none;z-index:200;display:none;overflow:hidden}
+.star-rain.show{display:block}
+.star-drop{position:absolute;font-size:30px;animation:starFall linear forwards}
+@keyframes starFall{0%{transform:translateY(-50px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.star-inline{color:#f59e0b}
+::-webkit-scrollbar{width:0;height:0}
+body.big-buttons .table-btn{font-size:28px}
+body.big-buttons .bottom-btn{font-size:13px;padding:12px 6px}
+body.big-buttons .stat-box .value{font-size:17px}
+body.big-buttons .stat-box .label{font-size:10px}
+body.big-buttons .pause-btn,
+body.big-buttons .mute-btn{width:38px;height:38px;font-size:18px}
+body.big-buttons .mute-btn{right:46px}
+body.big-buttons .game-top{padding:4px 88px 4px 6px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="screen active" id="screen-player">
+<div class="panel">
+<div class="title">🎮 Μαθηματική Πρόκληση</div>
+<div class="subtitle">Διάλεξε παίκτη ή γράψε το όνομά σου και πάτα ΟΚ!</div>
+<div class="player-list" id="playerList"></div>
+<div class="new-player-form">
+<input class="text-input" id="newPlayerName" type="text" placeholder="Γράψε το όνομά σου και πάτα ΟΚ" maxlength="20" autocomplete="off">
+<button class="btn btn-primary" id="addPlayerBtn">ΟΚ ✓</button>
+</div>
+<div style="text-align:center;margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+<button class="btn btn-secondary" id="howToBtn" style="font-size:11px;padding:6px 12px;">❓ Πώς παίζεται</button>
+<button class="btn btn-secondary" id="bigBtn" style="font-size:11px;padding:6px 12px;">🔍 Μεγάλα</button>
+<button class="btn btn-secondary" id="badgesBtn" style="font-size:11px;padding:6px 12px;">🏆 Επιτεύγματα</button>
+<button class="btn btn-danger" id="clearAllBtn" style="font-size:11px;padding:6px 12px;">Διαγραφή όλων</button>
+</div>
+<div style="text-align:center;margin-top:14px;">
+<button class="btn btn-danger" id="exitAppBtn" style="font-size:14px;padding:12px 30px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:none;box-shadow:0 6px 18px rgba(220,38,38,.35);">🚪 ΕΞΟΔΟΣ</button>
+</div>
+</div>
+</div>
+
+<div class="screen" id="screen-table">
+<div class="panel">
+<div class="title" id="tableTitle">Προπαίδεια</div>
+<div class="subtitle" id="tableSubtitle">Διάλεξε μέχρι ποια προπαίδεια θα παίξεις</div>
+<div class="table-grid" id="tableGrid"></div>
+<div class="modal-buttons" style="justify-content:center;">
+<button class="btn btn-secondary" id="tableBackBtn">← Πίσω στους παίκτες</button>
+</div>
+</div>
+</div>
+
+<div class="screen" id="screen-game">
+<div class="game-top">
+<div class="stat-box"><div class="label">Πίστα</div><div class="value" id="hudLevel">1</div></div>
+<div class="stat-box levelscore"><div class="label">Πίστας</div><div class="value" id="hudLevelScore">0</div></div>
+<div class="stat-box"><div class="label">Σύνολο</div><div class="value" id="hudScore">0</div></div>
+<div class="stat-box lives"><div class="label">Ζωές</div><div class="value" id="hudLives">❤ 5</div></div>
+<div class="stat-box stars"><div class="label">Αστέρια</div><div class="value" id="hudStars">0</div></div>
+<button class="mute-btn" id="muteBtn" title="Σίγαση">🔊</button>
+<button class="pause-btn" id="pauseBtn" title="Παύση">⏸</button>
+</div>
+<div class="game-area" id="gameArea">
+<canvas id="gameCanvas"></canvas>
+<div class="target-box" id="targetBox">?</div>
+<div class="timer-bar" id="timerBar"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+</div>
+<div class="game-bottom">
+<button class="bottom-btn hint-btn" id="btnHint">💡 Βοήθεια (−5)</button>
+<button class="bottom-btn" id="btnChangeTable">🔢 Προπαίδεια</button>
+<button class="bottom-btn" id="btnChangePlayer">👤 Χρήστης</button>
+<button class="bottom-btn" id="btnExit">🚪 Έξοδος</button>
+</div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+<div class="modal" id="modalContent"></div>
+</div>
+
+<div class="levelup-overlay" id="levelupOverlay">
+<div class="legend-badge" id="levelupLegend" style="display:none;">🌌 ΜΥΘΙΚΟ ΖΩΟ!</div>
+<div class="levelup-title" id="levelupTitle">🎉 Μπράβο!</div>
+<div class="levelup-animal" id="levelupAnimal"></div>
+<div class="levelup-message" id="levelupMessage"></div>
+<div class="levelup-stars" id="levelupStars"></div>
+<button class="btn btn-primary" id="levelupContinue" style="font-size:15px;padding:12px 28px;">Συνέχεια →</button>
+</div>
+
+<div class="star-rain" id="starRain"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   ΤΑ 10 ΖΩΑ — JPG ΣΤΗ ΡΙΖΑ (ΟΧΙ σε φάκελο animals/)
+   ============================================================ */
+var ANIMALS=[
+{name:'Ποντίκι',color:'#a3a3a3',img:'mouse.jpg'},
+{name:'Γάτα',color:'#f59e0b',img:'cat.jpg'},
+{name:'Σκύλος',color:'#92400e',img:'dog.jpg'},
+{name:'Αλεπού',color:'#ea580c',img:'fox.jpg'},
+{name:'Λύκος',color:'#475569',img:'wolf.jpg'},
+{name:'Λιοντάρι',color:'#ca8a04',img:'lion.jpg'},
+{name:'Τίγρης',color:'#f97316',img:'tiger.jpg'},
+{name:'Αρκούδα',color:'#78350f',img:'bear.jpg'},
+{name:'Ρινόκερος',color:'#64748b',img:'rhino.jpg'},
+{name:'Ελέφαντας',color:'#475569',img:'elephant.jpg'}
+];
+
+var ENCOURAGEMENT=[
+'Μπράβο! Τα κατάφερες! 🌟',
+'Εξαιρετική δουλειά! 🎉',
+'Σούπερ! Συνεχίζεις δυνατά! 💪',
+'Φοβερός! Η προπαίδεια είναι παιχνιδάκι για σένα! 🚀',
+'Τέλεια! Κάθε πίστα σε κάνει πιο δυνατό! ⚡',
+'Υπέροχα! Ο εγκέφαλός σου δουλεύει ρολόι! 🧠',
+'Καταπληκτικά! Οι πράξεις δεν σε φοβίζουν! 🏆',
+'Μπράβο σου! Γίνεσαι όλο και γρηγορότερος! ⏱️'
+];
+
+var BADGES=[
+{id:'first_win',name:'Πρώτη Νίκη',emoji:'🎯',desc:'Κέρδισε την πρώτη σου πίστα'},
+{id:'perfect',name:'Τέλειος',emoji:'💯',desc:'Τερμάτισε πίστα χωρίς λάθος'},
+{id:'fast',name:'Αστραπή',emoji:'🏎️',desc:'Απάντησε σε ≤ 3 δευτερόλεπτα'},
+{id:'animal1',name:'Πρώτο Ζώο',emoji:'🐭',desc:'Ολοκλήρωσε το πρώτο σου ζώο'},
+{id:'animal5',name:'Μισή Συλλογή',emoji:'🦁',desc:'Ολοκλήρωσε 5 ζώα'},
+{id:'animal10',name:'Όλα τα Ζώα',emoji:'🐘',desc:'Ολοκλήρωσε και τα 10 ζώα'},
+{id:'star1',name:'Πρώτο Αστέρι',emoji:'⭐',desc:'Κέρδισε το πρώτο σου αστέρι'},
+{id:'level50',name:'Πίστα 50',emoji:'🚀',desc:'Φτάσε στην πίστα 50'},
+{id:'level100',name:'Πίστα 100',emoji:'💎',desc:'Φτάσε στην πίστα 100'}
+];
+
+var PUZZLE_PIECES=10;
+var LEVELS_PER_ANIMAL=10;
+var LEVELS_PER_STAR=100;
+var TOTAL_LIVES_START=5;
+var ARROWS_PER_LEVEL=10;
+var POINTS_PER_ARROW=10;
+var HINT_COST=5;
+var WRONG_PENALTY=5;
+var SPEED_BONUS=5;
+var SPEED_BONUS_THRESHOLD=3;
+var WARN_SOUND_THRESHOLD=10;
+var TIMEOUT_SECONDS=60;
+var THEMES=['','theme-space','theme-forest','theme-ocean','theme-sunset','theme-candy'];
+
+var state={
+currentPlayer:null,currentTable:3,
+scoreAtLevelStart:0,
+level:1,score:0,lives:TOTAL_LIVES_START,stars:0,
+levelScore:0,arrows:[],
+targetAnswer:0,
+isLocked:false,wrongThisLevel:0,
+hintUsedThisLevel:false,
+timeoutActive:false,
+paused:false,muted:false,
+audioCtx:null,particles:[],particleRAF:null,
+lastTickSecond:-1,modalOpen:false,
+questionStartTime:0,questionIntervalId:null,
+questionTimeoutId:null,
+unlockedBadges:{},
+bigButtons:false
+};
+
+var STORAGE_KEY='mathGamePlayers_v1';
+function getPlayers(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');}catch(e){return{};}}
+function savePlayers(p){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(p));}catch(e){}}
+function savePlayer(name,data){var p=getPlayers();p[name]=data;savePlayers(p);}
+function deletePlayer(name){var p=getPlayers();delete p[name];savePlayers(p);}
+function persistCurrent(){
+if(!state.currentPlayer)return;
+var players=getPlayers();
+var p=players[state.currentPlayer]||{puzzleProgress:{},name:state.currentPlayer};
+p.score=state.score;
+p.stars=state.stars;
+p.level=state.level;
+p.table=state.currentTable;
+p.lastPlayed=Date.now();
+p.bestScore=Math.max(p.bestScore||0,state.score);
+var animalIdx=Math.floor((state.level-1)/LEVELS_PER_ANIMAL);
+var pieces=((state.level-1)%LEVELS_PER_ANIMAL)+1;
+p.puzzleProgress=p.puzzleProgress||{};
+p.puzzleProgress[animalIdx]=Math.max(p.puzzleProgress[animalIdx]||0,pieces);
+p.unlockedBadges=state.unlockedBadges;
+savePlayer(state.currentPlayer,p);
+}
+
+function ensureAudio(){
+if(!state.audioCtx){try{state.audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){state.audioCtx=null;}}
+if(state.audioCtx&&state.audioCtx.state==='suspended')state.audioCtx.resume();
+}
+function playTone(freq,duration,type,volume,when){
+if(!state.audioCtx||state.muted)return;
+var ctx=state.audioCtx,t0=ctx.currentTime+(when||0);
+var osc=ctx.createOscillator(),gain=ctx.createGain();
+osc.type=type||'sine';
+osc.frequency.setValueAtTime(freq,t0);
+gain.gain.setValueAtTime(0,t0);
+gain.gain.linearRampToValueAtTime(volume||0.15,t0+0.01);
+gain.gain.exponentialRampToValueAtTime(0.001,t0+duration);
+osc.connect(gain).connect(ctx.destination);
+osc.start(t0);osc.stop(t0+duration+0.05);
+}
+function soundCorrect(){ensureAudio();playTone(660,0.12,'sine',0.18,0);playTone(880,0.18,'sine',0.18,0.10);}
+function soundWrong(){ensureAudio();playTone(220,0.15,'sawtooth',0.15,0);playTone(160,0.25,'sawtooth',0.15,0.13);}
+function soundLevelUp(){ensureAudio();playTone(523,0.12,'sine',0.18,0);playTone(659,0.12,'sine',0.18,0.10);playTone(784,0.12,'sine',0.18,0.20);playTone(1046,0.30,'sine',0.20,0.30);}
+function soundAnimalComplete(){ensureAudio();playTone(523,0.15,'triangle',0.20,0);playTone(659,0.15,'triangle',0.20,0.14);playTone(784,0.15,'triangle',0.20,0.28);playTone(1046,0.20,'triangle',0.22,0.42);playTone(1318,0.35,'triangle',0.22,0.60);}
+function soundTick(pitch){ensureAudio();playTone(pitch||880,0.04,'square',0.06,0);}
+function soundClick(){ensureAudio();playTone(440,0.05,'square',0.08,0);}
+function soundRecord(){ensureAudio();playTone(784,0.10,'sine',0.20,0);playTone(1046,0.10,'sine',0.20,0.10);playTone(1318,0.25,'sine',0.22,0.20);}
+function soundLevelWin(){ensureAudio();playTone(523,0.15,'triangle',0.20,0);playTone(659,0.15,'triangle',0.20,0.13);playTone(784,0.15,'triangle',0.20,0.26);playTone(1046,0.35,'triangle',0.22,0.39);}
+function soundLevelFail(){ensureAudio();playTone(392,0.20,'sawtooth',0.18,0);playTone(330,0.20,'sawtooth',0.18,0.18);playTone(262,0.35,'sawtooth',0.18,0.36);}
+function soundTimeout(){ensureAudio();playTone(440,0.20,'square',0.15,0);playTone(330,0.30,'square',0.15,0.20);}
+
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function shuffle(arr){for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
+function $(id){return document.getElementById(id);}
+function showScreen(id){var all=document.querySelectorAll('.screen');for(var i=0;i<all.length;i++)all[i].classList.remove('active');$(id).classList.add('active');}
+
+function applyRandomTheme(){
+var idx=Math.floor(Math.random()*THEMES.length);
+var big=state.bigButtons;
+document.body.className=THEMES[idx];
+if(big)document.body.classList.add('big-buttons');
+}
+
+function getAnimalShape(animalIdx){
+var shapes=[
+'<ellipse cx="50" cy="62" rx="26" ry="22" fill="#b8b8c4"/><circle cx="26" cy="50" r="10" fill="#a8a8b8"/><circle cx="74" cy="50" r="10" fill="#a8a8b8"/><circle cx="26" cy="50" r="5" fill="#f5a0b0"/><circle cx="74" cy="50" r="5" fill="#f5a0b0"/><ellipse cx="42" cy="58" rx="3" ry="3.5" fill="#222"/><ellipse cx="58" cy="58" rx="3" ry="3.5" fill="#222"/><circle cx="43" cy="57" r="1.2" fill="#fff"/><circle cx="59" cy="57" r="1.2" fill="#fff"/><ellipse cx="50" cy="67" rx="4" ry="3" fill="#f5a0b0"/>',
+'<path d="M 24 46 L 16 18 L 38 34 Z" fill="#f59e0b"/><path d="M 76 46 L 84 18 L 62 34 Z" fill="#f59e0b"/><circle cx="50" cy="58" r="26" fill="#f59e0b"/><ellipse cx="40" cy="55" rx="3.5" ry="4.5" fill="#222"/><ellipse cx="60" cy="55" rx="3.5" ry="4.5" fill="#222"/><circle cx="41" cy="54" r="1.5" fill="#fff"/><circle cx="61" cy="54" r="1.5" fill="#fff"/><path d="M 50 64 L 46 61 L 54 61 Z" fill="#ec4899"/>',
+'<ellipse cx="24" cy="52" rx="8" ry="18" fill="#78350f"/><ellipse cx="76" cy="52" rx="8" ry="18" fill="#78350f"/><ellipse cx="50" cy="55" rx="24" ry="24" fill="#c19a6b"/><ellipse cx="50" cy="68" rx="14" ry="11" fill="#f5e6d3"/><ellipse cx="40" cy="52" rx="3" ry="3.5" fill="#222"/><ellipse cx="60" cy="52" rx="3" ry="3.5" fill="#222"/><ellipse cx="50" cy="64" rx="5" ry="4" fill="#222"/>',
+'<path d="M 24 46 L 14 20 L 38 32 Z" fill="#ea580c"/><path d="M 76 46 L 86 20 L 62 32 Z" fill="#ea580c"/><path d="M 50 38 Q 30 44 28 65 Q 26 86 50 88 Q 74 86 72 65 Q 70 44 50 38 Z" fill="#ea580c"/><path d="M 50 54 Q 34 60 30 78 Q 50 80 70 78 Q 66 60 50 54 Z" fill="#fef3c7"/><ellipse cx="40" cy="58" rx="3" ry="3.5" fill="#222"/><ellipse cx="60" cy="58" rx="3" ry="3.5" fill="#222"/><path d="M 50 71 L 46 69 L 54 69 Z" fill="#222"/>',
+'<path d="M 24 42 L 14 22 L 36 30 Z" fill="#64748b"/><path d="M 76 42 L 86 22 L 64 30 Z" fill="#64748b"/><ellipse cx="50" cy="58" rx="26" ry="25" fill="#64748b"/><ellipse cx="50" cy="70" rx="15" ry="13" fill="#e2e8f0"/><ellipse cx="40" cy="54" rx="3.5" ry="4" fill="#fbbf24"/><ellipse cx="60" cy="54" rx="3.5" ry="4" fill="#fbbf24"/><ellipse cx="40" cy="54" rx="1.5" ry="3" fill="#222"/><ellipse cx="60" cy="54" rx="1.5" ry="3" fill="#222"/><ellipse cx="50" cy="69" rx="5" ry="4" fill="#222"/>',
+'<circle cx="50" cy="52" r="40" fill="#92400e" opacity="0.8"/><circle cx="50" cy="52" r="36" fill="#fbbf24"/><circle cx="50" cy="55" r="22" fill="#fbbf24"/><ellipse cx="40" cy="52" rx="3.5" ry="4" fill="#222"/><ellipse cx="60" cy="52" rx="3.5" ry="4" fill="#222"/><circle cx="41" cy="51" r="1.2" fill="#fff"/><circle cx="61" cy="51" r="1.2" fill="#fff"/><path d="M 50 62 L 46 60 L 54 60 Z" fill="#78350f"/>',
+'<path d="M 24 44 L 14 22 L 36 32 Z" fill="#f97316"/><path d="M 76 44 L 86 22 L 64 32 Z" fill="#f97316"/><circle cx="50" cy="56" r="28" fill="#f97316"/><path d="M 38 38 Q 40 50 38 62" stroke="#1f2937" stroke-width="2.5" fill="none"/><path d="M 62 38 Q 60 50 62 62" stroke="#1f2937" stroke-width="2.5" fill="none"/><ellipse cx="40" cy="57" rx="3.5" ry="4" fill="#222"/><ellipse cx="60" cy="57" rx="3.5" ry="4" fill="#222"/><path d="M 50 66 L 46 63 L 54 63 Z" fill="#fda4af"/>',
+'<circle cx="28" cy="34" r="11" fill="#78350f"/><circle cx="72" cy="34" r="11" fill="#78350f"/><circle cx="50" cy="55" r="28" fill="#78350f"/><ellipse cx="50" cy="62" rx="15" ry="12" fill="#c19a6b"/><ellipse cx="40" cy="52" rx="3" ry="3.5" fill="#222"/><ellipse cx="60" cy="52" rx="3" ry="3.5" fill="#222"/><ellipse cx="50" cy="62" rx="5" ry="3.5" fill="#222"/>',
+'<path d="M 50 28 Q 30 40 25 65 Q 25 86 50 88 Q 75 86 75 65 Q 70 40 50 28 Z" fill="#94a3b8"/><path d="M 50 28 L 45 12 L 55 12 Z" fill="#f5f5f5"/><circle cx="40" cy="58" r="3" fill="#222"/><circle cx="60" cy="58" r="3" fill="#222"/><circle cx="41" cy="57" r="1" fill="#fff"/><circle cx="61" cy="57" r="1" fill="#fff"/><ellipse cx="50" cy="72" rx="12" ry="7" fill="#64748b" opacity="0.6"/>',
+'<ellipse cx="24" cy="48" rx="16" ry="22" fill="#64748b"/><ellipse cx="76" cy="48" rx="16" ry="22" fill="#64748b"/><ellipse cx="24" cy="48" rx="10" ry="15" fill="#94a3b8"/><ellipse cx="76" cy="48" rx="10" ry="15" fill="#94a3b8"/><ellipse cx="50" cy="55" rx="24" ry="23" fill="#64748b"/><path d="M 50 68 Q 50 82 47 94 Q 45 96 42 92" stroke="#64748b" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="52" rx="3" ry="3.5" fill="#222"/><ellipse cx="60" cy="52" rx="3" ry="3.5" fill="#222"/><circle cx="41" cy="51" r="1" fill="#fff"/><circle cx="61" cy="51" r="1" fill="#fff"/>'
+];
+return shapes[animalIdx]||shapes[0];
+}
+
+function getAnimalSVG(animalIdx,revealedPieces){
+var cols=5,rows=2;
+var revealedSet={};
+for(var i=0;i<revealedPieces&&i<PUZZLE_PIECES;i++)revealedSet[i]=true;
+var bgColors=['#e8e8f0','#fef3c7','#f5e6d3','#fed7aa','#e2e8f0','#fef08a','#fed7aa','#fde68a','#cbd5e1','#cbd5e1'];
+var bg=bgColors[animalIdx]||'#f5f0ff';
+var pieceColors=['#3a3a52','#4a3a2a','#3a2a1a','#4a3a1a','#3a3a4a','#4a4a1a','#4a3a1a','#4a3a1a','#3a4a5a','#3a4a5a'];
+var pieceColor=pieceColors[animalIdx]||'#2a2a3e';
+var pieces=[];
+for(var r=0;r<rows;r++){
+for(var c=0;c<cols;c++){
+var idx=r*cols+c;
+var x=c*(100/cols),y=r*(100/rows),w=100/cols,h=100/rows;
+if(!revealedSet[idx]){
+pieces.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+pieceColor+'" stroke="rgba(255,255,255,0.85)" stroke-width="0.8" rx="3"/>');
+pieces.push('<circle cx="'+(x+w/2)+'" cy="'+(y+h/2)+'" r="2" fill="rgba(255,255,255,0.3)"/>');
+}
+}
+}
+return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100" height="100" fill="'+bg+'" rx="8"/>'+getAnimalShape(animalIdx)+pieces.join('')+'</svg>';
+}
+
+function getFinalAnimalHTML(animalIdx,stars){
+var animal=ANIMALS[animalIdx%ANIMALS.length];
+var imgPath=animal.img;
+var fallbackSVG=getAnimalSVG(animalIdx,PUZZLE_PIECES);
+return '<img src="'+imgPath+'" alt="'+animal.name+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';"><div style="display:none;width:100%;height:100%;">'+fallbackSVG+'</div>';
+}
+
+var canvas=$('gameCanvas');
+var ctx=canvas.getContext('2d');
+function resizeCanvas(){var area=$('gameArea');if(!area)return;var r=area.getBoundingClientRect();canvas.width=r.width;canvas.height=r.height;}
+window.addEventListener('resize',resizeCanvas);
+window.addEventListener('orientationchange',function(){setTimeout(resizeCanvas,200);});
+
+function spawnParticles(x,y,color){
+var colors=[color||'#f59e0b','#22c55e','#3b82f6','#ef4444','#a855f7','#ec4899','#facc15'];
+for(var i=0;i<25;i++){
+var angle=Math.random()*Math.PI*2;
+var speed=3+Math.random()*6;
+state.particles.push({x:x,y:y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1.2,color:colors[Math.floor(Math.random()*colors.length)],size:4+Math.random()*5});
+}
+if(!state.particleRAF)startParticleLoop();
+}
+function spawnTrail(x,y,dx,dy,color){
+var colors=[color||'#fbbf24','#f97316','#eab308','#fb923c','#facc15'];
+for(var i=0;i<50;i++){
+var t=i/50;
+state.particles.push({x:x+dx*t*400,y:y+dy*t*400,vx:dx*(4+Math.random()*6)+(Math.random()-0.5)*3,vy:dy*(4+Math.random()*6)+(Math.random()-0.5)*3,life:1.2,color:colors[Math.floor(Math.random()*colors.length)],size:3+Math.random()*5});
+}
+if(!state.particleRAF)startParticleLoop();
+}
+function startParticleLoop(){
+function tick(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+for(var i=state.particles.length-1;i>=0;i--){
+var p=state.particles[i];
+p.x+=p.vx;p.y+=p.vy;p.vy+=0.12;p.vx*=0.985;p.life-=0.018;
+if(p.life<=0){state.particles.splice(i,1);continue;}
+var alpha=Math.max(0,Math.min(1,p.life));
+ctx.globalAlpha=alpha*0.4;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size*2,0,Math.PI*2);ctx.fill();
+ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+}
+ctx.globalAlpha=1;
+if(state.particles.length>0)state.particleRAF=requestAnimationFrame(tick);else state.particleRAF=null;
+}
+state.particleRAF=requestAnimationFrame(tick);
+}
+
+function openModal(html){$('modalContent').innerHTML=html;$('modalOverlay').classList.add('show');state.modalOpen=true;}
+function closeModal(){$('modalOverlay').classList.remove('show');state.modalOpen=false;}
+function confirmDialog(message,onYes,onNo){
+openModal('<div class="modal-title">Επιβεβαίωση</div><div class="modal-text">'+message+'</div><div class="modal-buttons"><button class="btn btn-danger" id="confirmYes">ΝΑΙ</button><button class="btn btn-secondary" id="confirmNo">ΟΧΙ</button></div>');
+$('confirmYes').onclick=function(){closeModal();if(onYes)onYes();};
+$('confirmNo').onclick=function(){closeModal();if(onNo)onNo();};
+}
+function renderPlayerList(){
+var list=$('playerList');var players=getPlayers();
+var names=Object.keys(players).sort(function(a,b){return (players[b].lastPlayed||0)-(players[a].lastPlayed||0);});
+list.innerHTML='';
+if(names.length===0){
+var div=document.createElement('div');
+div.style.cssText='text-align:center;color:#888;font-size:13px;padding:14px;';
+div.textContent='Δεν υπάρχουν παίκτες ακόμα. Γράψε το όνομά σου και πάτα ΟΚ!';
+list.appendChild(div);return;
+}
+names.forEach(function(name){
+var p=players[name];var card=document.createElement('div');card.className='player-card';
+var initial=(name[0]||'?').toUpperCase();
+card.innerHTML='<div class="avatar">'+initial+'</div><div class="player-info"><div class="player-name"></div><div class="player-meta"></div></div><button class="card-btn danger" title="Διαγραφή">✕</button>';
+card.querySelector('.player-name').textContent=name;
+var meta=card.querySelector('.player-meta');
+meta.textContent='Πίστα '+(p.level||1)+' • Σκορ '+(p.score||0)+' • ⭐ '+(p.stars||0);
+card.addEventListener('click',function(e){
+if(e.target.classList.contains('card-btn'))return;
+soundClick();selectPlayer(name);
+});
+card.querySelector('.card-btn').addEventListener('click',function(e){
+e.stopPropagation();
+confirmDialog('Να διαγραφεί ο παίκτης "'+name+'";',function(){deletePlayer(name);renderPlayerList();});
+});
+list.appendChild(card);
+});
+}
+function selectPlayer(name){
+var p=getPlayers()[name];if(!p)return;
+state.currentPlayer=name;state.level=p.level||1;state.score=p.score||0;
+state.stars=p.stars||0;state.currentTable=p.table||3;
+state.lives=TOTAL_LIVES_START;state.unlockedBadges=p.unlockedBadges||{};
+goToTableScreen(true);
+}
+function addPlayer(){
+var input=$('newPlayerName');var raw=input.value.trim();
+if(!raw){input.focus();return;}if(raw.length>20)return;
+var players=getPlayers();
+if(players[raw]){input.value='';selectPlayer(raw);return;}
+savePlayer(raw,{name:raw,score:0,stars:0,level:1,table:3,puzzleProgress:{},lastPlayed:Date.now(),bestScore:0,unlockedBadges:{}});
+input.value='';soundClick();selectPlayer(raw);
+}
+function goToTableScreen(isNewPlayer){
+showScreen('screen-table');
+$('tableTitle').textContent=isNewPlayer?('Γεια σου, '+state.currentPlayer+'! 👋'):'Προπαίδεια';
+$('tableSubtitle').textContent='Διάλεξε προπαίδεια (3–9). Το 9 παίζει όλες.';
+var grid=$('tableGrid');grid.innerHTML='';
+for(var i=3;i<=8;i++){
+(function(idx){
+var btn=document.createElement('button');
+btn.className='table-btn t'+idx;btn.textContent=idx;
+btn.addEventListener('click',function(){soundClick();startGame(idx);});
+grid.appendChild(btn);
+})(i);
+}
+var btn9=document.createElement('button');
+btn9.className='table-btn big t9';btn9.textContent='9 (όλες)';
+btn9.onclick=function(){soundClick();startGame(9);};
+grid.appendChild(btn9);
+}
+
+function startGame(table){
+state.currentTable=table;state.levelScore=0;state.scoreAtLevelStart=state.score;
+state.wrongThisLevel=0;state.hintUsedThisLevel=false;
+state.isLocked=false;state.timeoutActive=false;
+applyRandomTheme();
+showScreen('screen-game');resizeCanvas();updateHUD();
+$('btnHint').disabled=false;$('btnHint').textContent='💡 Βοήθεια (−5)';
+prepareLevel();
+}
+
+function updateHUD(){
+$('hudLevel').textContent=state.level;
+$('hudLevelScore').textContent=state.levelScore;
+$('hudScore').textContent=state.score;
+$('hudLives').textContent='❤ '+state.lives;
+$('hudStars').textContent=state.stars;
+}
+function prepareLevel(){
+if(state.levelScore===0)state.scoreAtLevelStart=state.score;
+state.arrows=[];
+var ops=generateAllowedOps(state.currentTable);
+var chosen=pickRandomOps(ops,ARROWS_PER_LEVEL);
+state.arrows=chosen.map(function(op,idx){return{id:idx,text:op.a+' × '+op.b,answer:op.a*op.b,cleared:false,table:op.table};});
+var oldBtns=document.querySelectorAll('.arrow-btn');
+for(var i=0;i<oldBtns.length;i++)oldBtns[i].remove();
+renderArrows();pickNextTarget();updateHUD();
+}
+function generateAllowedOps(table){
+var ops=[];
+var maxTable=table===9?9:table;
+for(var b=3;b<=maxTable;b++){
+for(var a=b;a<=9;a++){
+ops.push({a:b, b:a, table:b});
+}
+}
+return ops;
+}
+function pickRandomOps(ops,count){
+var chosen=[];var pool=shuffle(ops.slice());var i=0;
+while(chosen.length<count){if(i>=pool.length){i=0;shuffle(pool);}chosen.push(pool[i++]);}
+return chosen;
+}
+
+function renderArrows(){
+var area=$('gameArea');var rect=area.getBoundingClientRect();
+var cx=rect.width/2,cy=rect.height/2;
+var rx=Math.min(rect.width*0.35,220);
+var ry=Math.min(rect.height*0.35,220);
+var arrowW=Math.min(rect.width*0.22,130);
+var arrowH=Math.min(rect.height*0.10,60);
+var total=state.arrows.length;
+var targetSize=Math.min(rect.width*0.28,rect.height*0.22,130);
+if(state.bigButtons){
+  targetSize=Math.min(targetSize*1.15,160);
+}
+var tb=$('targetBox');
+tb.style.width=targetSize+'px';tb.style.height=targetSize+'px';
+tb.style.left=(cx-targetSize/2)+'px';tb.style.top=(cy-targetSize/2)+'px';
+tb.style.fontSize=(targetSize*0.32)+'px';
+
+var activeArrows=state.arrows.filter(function(a){return !a.cleared;});
+var angleOffset=-Math.PI/2;
+activeArrows.forEach(function(a,idx){
+var angle=angleOffset+(idx/total)*Math.PI*2;
+var x=cx+Math.cos(angle)*rx-arrowW/2;
+var y=cy+Math.sin(angle)*ry-arrowH/2;
+var btn=document.createElement('button');
+btn.className='arrow-btn t'+a.table;
+var dirX=Math.cos(angle),dirY=Math.sin(angle);
+var flyDist=Math.max(rect.width,rect.height)*1.2;
+a.flyX=dirX*flyDist;a.flyY=dirY*flyDist;
+btn.textContent=a.text;
+btn.style.left=Math.max(4,Math.min(rect.width-arrowW-4,x))+'px';
+btn.style.top=Math.max(4,Math.min(rect.height-arrowH-4,y))+'px';
+btn.style.width=arrowW+'px';btn.style.height=arrowH+'px';
+var baseFont=Math.min(arrowW*0.24,26);
+if(state.bigButtons)baseFont=Math.min(baseFont*1.25,34);
+btn.style.fontSize=baseFont+'px';
+btn.dataset.id=a.id;
+btn.addEventListener('click',function(e){handleArrowClick(a,btn,e);});
+area.appendChild(btn);a.btn=btn;
+});
+}
+
+function pickNextTarget(){
+var remaining=state.arrows.filter(function(a){return !a.cleared;});
+if(remaining.length===0){levelComplete();return;}
+var pick=remaining[Math.floor(Math.random()*remaining.length)];
+state.targetAnswer=pick.answer;
+state.timeoutActive=false;
+var tb=$('targetBox');
+tb.textContent=pick.answer;
+tb.classList.remove('pulse','score-blink','timeout-alert');
+void tb.offsetWidth;
+tb.classList.add('pulse');
+startQuestionTimer();
+}
+
+function getTimeLimit(){
+var dec=Math.floor((state.level-1)/10)*0.5;
+return Math.max(3,10-dec);
+}
+
+function calculatePoints(elapsed){
+  var limit = getTimeLimit();
+  if (elapsed <= SPEED_BONUS_THRESHOLD){
+    return POINTS_PER_ARROW + SPEED_BONUS;
+  }
+  if (elapsed <= limit){
+    return POINTS_PER_ARROW;
+  }
+  if (elapsed >= TIMEOUT_SECONDS){
+    return 0;
+  }
+  var range = TIMEOUT_SECONDS - limit;
+  if (range <= 0) return 0;
+  var points = POINTS_PER_ARROW * (TIMEOUT_SECONDS - elapsed) / range;
+  return Math.max(0, Math.round(points));
+}
+
+function startQuestionTimer(){
+clearTimers();
+state.questionStartTime=Date.now();
+state.lastTickSecond=-1;
+state.timeoutActive=false;
+var limit=getTimeLimit();
+state.questionIntervalId=setInterval(function(){
+if(state.isLocked||state.modalOpen||state.timeoutActive)return;
+var elapsed=(Date.now()-state.questionStartTime)/1000;
+var fill=$('timerBarFill');
+var pct=Math.max(0,1-elapsed/TIMEOUT_SECONDS);
+fill.style.width=(pct*100)+'%';
+if(elapsed<limit){fill.className='timer-bar-fill';}
+else if(elapsed<limit+3){fill.className='timer-bar-fill warn';}
+else{fill.className='timer-bar-fill danger';}
+var remaining=TIMEOUT_SECONDS-elapsed;
+if(remaining<=WARN_SOUND_THRESHOLD&&remaining>0){
+var sec=Math.ceil(remaining);
+if(sec!==state.lastTickSecond){
+state.lastTickSecond=sec;
+var pitch=500+(WARN_SOUND_THRESHOLD-sec)*50;
+soundTick(pitch);
+}
+}
+if(elapsed>=TIMEOUT_SECONDS){
+handleTimeout();
+}
+},100);
+}
+
+function handleTimeout(){
+if(state.timeoutActive)return;
+state.timeoutActive=true;
+clearTimers();
+soundTimeout();
+
+var correctArrow=null;
+for(var i=0;i<state.arrows.length;i++){
+if(!state.arrows[i].cleared&&state.arrows[i].answer===state.targetAnswer){correctArrow=state.arrows[i];break;}
+}
+if(correctArrow&&correctArrow.btn){
+correctArrow.btn.classList.add('timeout-reveal');
+}
+
+var tb=$('targetBox');
+tb.classList.remove('pulse','score-blink');
+tb.classList.add('timeout-alert');
+tb.textContent='⏰';
+tb.style.fontSize='28px';
+
+var flash=document.createElement('div');
+flash.style.cssText='position:fixed;top:0;left:0;right:0;padding:10px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:900;font-size:15px;text-align:center;z-index:170;animation:modalIn 0.3s ease;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
+flash.textContent='⏰ Τέλος χρόνου! Πάτα τη σωστή απάντηση';
+document.body.appendChild(flash);
+setTimeout(function(){flash.style.transition='opacity 0.4s';flash.style.opacity='0';setTimeout(function(){flash.remove();},400);},2500);
+
+$('btnHint').disabled=true;
+}
+
+function clearTimers(){
+if(state.questionIntervalId){clearInterval(state.questionIntervalId);state.questionIntervalId=null;}
+if(state.questionTimeoutId){clearTimeout(state.questionTimeoutId);state.questionTimeoutId=null;}
+}
+
+function handleArrowClick(arrow,btn,event){
+if(state.isLocked||state.modalOpen)return;
+if(arrow.cleared)return;
+var elapsed=(Date.now()-state.questionStartTime)/1000;
+var isCorrect=arrow.answer===state.targetAnswer;
+var wasTimeout=state.timeoutActive;
+
+if(isCorrect){
+state.isLocked=true;arrow.cleared=true;
+state.timeoutActive=false;
+
+if(wasTimeout){
+btn.classList.add('correct');btn.disabled=true;
+var tb=$('targetBox');
+tb.classList.remove('timeout-alert');
+tb.textContent='⏱';
+tb.style.fontSize='22px';
+soundClick();
+setTimeout(function(){if(btn.parentNode)btn.remove();},700);
+clearTimers();
+setTimeout(function(){state.isLocked=false;pickNextTarget();},700);
+}else{
+soundCorrect();
+btn.style.setProperty('--dx',arrow.flyX+'px');
+btn.style.setProperty('--dy',arrow.flyY+'px');
+btn.classList.add('correct');btn.disabled=true;
+
+var rect=btn.getBoundingClientRect();
+var areaRect=$('gameArea').getBoundingClientRect();
+var px=rect.left-areaRect.left+rect.width/2;
+var py=rect.top-areaRect.top+rect.height/2;
+var dirX=arrow.flyX/Math.max(areaRect.width,areaRect.height);
+var dirY=arrow.flyY/Math.max(areaRect.width,areaRect.height);
+spawnParticles(px,py);spawnTrail(px,py,dirX,dirY);
+setTimeout(function(){spawnParticles(px+dirX*30,py+dirY*30,'#fbbf24');},150);
+setTimeout(function(){spawnParticles(px+dirX*60,py+dirY*60,'#f97316');},300);
+
+var points=calculatePoints(elapsed);
+if(elapsed<=SPEED_BONUS_THRESHOLD)unlockBadge('fast');
+
+state.levelScore+=points;state.score+=points;
+
+setTimeout(function(){if(btn.parentNode)btn.remove();},700);
+updateHUD();clearTimers();
+setTimeout(function(){state.isLocked=false;pickNextTarget();},700);
+}
+}else{
+state.isLocked=true;btn.classList.add('wrong');btn.disabled=true;soundWrong();
+state.wrongThisLevel++;state.lives--;
+state.score=Math.max(0,state.score-WRONG_PENALTY);
+state.levelScore=Math.max(0,state.levelScore-WRONG_PENALTY);
+updateHUD();
+
+if(wasTimeout){
+var correctArrow=null;
+for(var i=0;i<state.arrows.length;i++){
+if(!state.arrows[i].cleared&&state.arrows[i].answer===state.targetAnswer){correctArrow=state.arrows[i];break;}
+}
+if(correctArrow&&correctArrow.btn){
+correctArrow.btn.classList.add('timeout-reveal');
+}
+}
+
+if(state.lives<=0){
+clearTimers();
+state.timeoutActive=false;
+soundLevelFail();
+setTimeout(function(){
+openModal('<div class="modal-title">😢 Αποτυχία!</div><div class="modal-text">Σου δίνω ακόμα μια ζωή, ξαναπροσπάθησε!</div><div class="modal-buttons"><button class="btn btn-primary" id="retryOk">ΟΚ</button></div>');
+$('retryOk').onclick=function(){closeModal();state.lives=1;restartLevel();};
+},800);
+return;
+}
+setTimeout(function(){btn.classList.remove('wrong');btn.disabled=false;state.isLocked=false;},800);
+}
+}
+
+function restartLevel(){
+state.levelScore=0;state.score=state.scoreAtLevelStart;
+state.wrongThisLevel=0;state.hintUsedThisLevel=false;
+state.isLocked=false;state.targetAnswer=0;state.timeoutActive=false;clearTimers();
+var oldBtns=document.querySelectorAll('.arrow-btn');
+for(var i=0;i<oldBtns.length;i++)oldBtns[i].remove();
+$('btnHint').disabled=false;$('btnHint').textContent='💡 Βοήθεια (−5)';
+updateHUD();prepareLevel();
+}
+
+function levelComplete(){
+clearTimers();
+state.timeoutActive=false;
+var finalLevelScore=state.levelScore;
+
+unlockBadge('first_win');
+if(state.wrongThisLevel===0)unlockBadge('perfect');
+if(state.level%LEVELS_PER_STAR===0){state.stars++;unlockBadge('star1');soundRecord();}
+
+var animalIdx=Math.floor((state.level-1)/LEVELS_PER_ANIMAL);
+var pieces=((state.level-1)%LEVELS_PER_ANIMAL)+1;
+var completedAnimal=(pieces===PUZZLE_PIECES);
+if(animalIdx===0&&completedAnimal)unlockBadge('animal1');
+if(animalIdx===4&&completedAnimal)unlockBadge('animal5');
+if(animalIdx===9&&completedAnimal)unlockBadge('animal10');
+if(state.level===50)unlockBadge('level50');
+if(state.level===100)unlockBadge('level100');
+
+state.lives=Math.min(5,state.lives+1);
+updateHUD();persistCurrent();
+
+soundLevelWin();
+
+var tb=$('targetBox');
+tb.classList.remove('timeout-alert');
+tb.textContent=finalLevelScore+' πόντοι';
+tb.style.fontSize='22px';
+tb.classList.remove('pulse','score-blink');
+void tb.offsetWidth;
+tb.classList.add('score-blink');
+
+setTimeout(function(){
+if(completedAnimal)showAnimalComplete(animalIdx);
+else showContinueModal();
+},2800);
+}
+
+function showAnimalComplete(animalIdx){
+var animal=ANIMALS[animalIdx%ANIMALS.length];
+soundAnimalComplete();
+playStarRain();
+var overlay=$('levelupOverlay');
+$('levelupTitle').textContent='🎉 ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΖΩΟ!';
+$('levelupAnimal').innerHTML=getFinalAnimalHTML(animalIdx,state.stars);
+$('levelupMessage').innerHTML='ΜΠΡΑΒΟ!!! Κέρδισες <strong>'+animal.name+'</strong> με <strong class="star-inline">'+state.stars+'</strong> '+(state.stars===1?'αστέρι':'αστέρια')+'!!!';
+$('levelupStars').textContent='';
+overlay.classList.add('show');
+$('levelupContinue').onclick=function(){
+overlay.classList.remove('show');
+showContinueModal();
+};
+}
+
+function playStarRain(){
+var container=$('starRain');container.innerHTML='';container.classList.add('show');
+var stars=['⭐','✨','🌟','💫','⭐'];
+for(var i=0;i<40;i++){
+var drop=document.createElement('div');drop.className='star-drop';
+drop.textContent=stars[Math.floor(Math.random()*stars.length)];
+drop.style.left=(Math.random()*100)+'%';
+drop.style.animationDuration=(2+Math.random()*2)+'s';
+drop.style.animationDelay=(Math.random()*1.5)+'s';
+container.appendChild(drop);
+}
+setTimeout(function(){container.classList.remove('show');container.innerHTML='';},5000);
+}
+
+function showContinueModal(){
+var encMsg=ENCOURAGEMENT[Math.floor(Math.random()*ENCOURAGEMENT.length)];
+openModal('<div class="modal-title">'+encMsg+'</div><div class="modal-text">Θέλεις να συνεχίσεις;</div><div class="modal-buttons"><button class="btn btn-primary" id="contYes">ΝΑΙ</button><button class="btn btn-secondary" id="contNo">ΟΧΙ</button></div>');
+$('contYes').onclick=function(){
+closeModal();
+state.level++;
+state.levelScore=0;
+state.scoreAtLevelStart=state.score;
+state.wrongThisLevel=0;
+state.hintUsedThisLevel=false;
+state.isLocked=false;
+state.timeoutActive=false;
+$('btnHint').disabled=false;
+$('btnHint').textContent='💡 Βοήθεια (−5)';
+applyRandomTheme();
+persistCurrent();
+prepareLevel();
+updateHUD();
+};
+$('contNo').onclick=function(){
+closeModal();
+confirmDialog('Είσαι σίγουρος ότι θέλεις να σταματήσεις;',function(){
+persistCurrent();showScreen('screen-player');renderPlayerList();
+});
+};
+}
+
+function useHint(){
+if(state.isLocked||state.modalOpen)return;
+if(state.hintUsedThisLevel)return;
+if(state.timeoutActive)return;
+state.hintUsedThisLevel=true;
+state.score=Math.max(0,state.score-HINT_COST);
+state.levelScore=Math.max(0,state.levelScore-HINT_COST);
+updateHUD();$('btnHint').disabled=true;$('btnHint').textContent='💡 Χρησιμοποιήθηκε';
+var target=null;
+for(var i=0;i<state.arrows.length;i++){
+if(!state.arrows[i].cleared&&state.arrows[i].answer===state.targetAnswer){target=state.arrows[i];break;}
+}
+if(target&&target.btn){
+target.btn.classList.add('hint-pulse');
+setTimeout(function(){if(target.btn)target.btn.classList.remove('hint-pulse');},3000);
+}
+soundTick(1200);
+}
+
+function togglePause(){
+if(state.modalOpen)return;
+state.paused=!state.paused;
+if(state.paused){
+clearTimers();
+openModal('<div class="modal-title">⏸ Παύση</div><div class="modal-text">Το παιχνίδι σταμάτησε προσωρινά.</div><div class="modal-buttons"><button class="btn btn-primary" id="resumeBtn">▶ Συνέχεια</button></div>');
+$('resumeBtn').onclick=function(){closeModal();state.paused=false;if(!state.timeoutActive)startQuestionTimer();};
+}
+}
+
+function unlockBadge(id){
+if(state.unlockedBadges[id])return;
+var badge=null;
+for(var i=0;i<BADGES.length;i++){if(BADGES[i].id===id){badge=BADGES[i];break;}}
+if(!badge)return;
+state.unlockedBadges[id]=true;persistCurrent();
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#f59e0b,#d97706);color:white;padding:12px 20px;border-radius:14px;font-weight:800;box-shadow:0 8px 24px rgba(245,158,11,0.5);z-index:200;font-size:14px;animation:modalIn 0.4s ease;max-width:90vw;';
+toast.innerHTML=badge.emoji+' <strong>ΕΠΙΤΕΥΓΜΑ!</strong> '+badge.name;
+document.body.appendChild(toast);
+soundLevelUp();
+setTimeout(function(){toast.style.transition='opacity 0.4s';toast.style.opacity='0';setTimeout(function(){toast.remove();},400);},2500);
+}
+
+function showBadgesModal(){
+var grid='';
+for(var i=0;i<BADGES.length;i++){
+var b=BADGES[i];var unlocked=state.unlockedBadges[b.id];
+grid+='<div style="background:'+(unlocked?'linear-gradient(135deg,#fef3c7,#fde68a)':'#f3f4f6')+';border-radius:12px;padding:10px;text-align:center;opacity:'+(unlocked?1:0.5)+';"><div style="font-size:28px;">'+(unlocked?b.emoji:'🔒')+'</div><div style="font-weight:700;font-size:12px;margin-top:4px;">'+b.name+'</div><div style="font-size:10px;color:#666;">'+b.desc+'</div></div>';
+}
+openModal('<div class="modal-title">🏆 Επιτεύγματα</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;">'+grid+'</div><div class="modal-buttons"><button class="btn btn-primary" id="badgesClose">Κλείσιμο</button></div>');
+$('badgesClose').onclick=closeModal;
+}
+
+function updateBigButton(){
+  var btn = $('bigBtn');
+  if (!btn) return;
+  if (state.bigButtons){
+    btn.textContent = '✅ Μεγάλα';
+    btn.classList.add('active');
+  } else {
+    btn.textContent = '🔍 Μεγάλα';
+    btn.classList.remove('active');
+  }
+}
+
+function toggleBigButtons(){
+  state.bigButtons = !state.bigButtons;
+  document.body.classList.toggle('big-buttons', state.bigButtons);
+  try{localStorage.setItem('mathGameBig', state.bigButtons ? '1' : '0');}catch(e){}
+  updateBigButton();
+  soundClick();
+  if (state.arrows && state.arrows.length > 0 && $('screen-game').classList.contains('active')){
+    setTimeout(function(){
+      var oldBtns = document.querySelectorAll('.arrow-btn');
+      for (var i = 0; i < oldBtns.length; i++) oldBtns[i].remove();
+      renderArrows();
+    }, 50);
+  }
+}
+
+function toggleMute(){
+state.muted=!state.muted;
+var btn=$('muteBtn');
+if(state.muted){btn.textContent='🔇';btn.classList.add('muted');}
+else{btn.textContent='🔊';btn.classList.remove('muted');soundClick();}
+try{localStorage.setItem('mathGameMuted',state.muted?'1':'0');}catch(e){}
+}
+
+document.addEventListener('keydown',function(e){
+if(state.modalOpen){if(e.key==='Escape')closeModal();return;}
+if($('screen-game').classList.contains('active')){
+var digit=e.key==='0'?10:parseInt(e.key,10);
+if(digit>=1&&digit<=10){
+var activeArrows=state.arrows.filter(function(a){return !a.cleared&&a.btn;});
+var idx=digit-1;
+if(activeArrows[idx])handleArrowClick(activeArrows[idx],activeArrows[idx].btn,e);
+}
+if(e.key==='p'||e.key==='P')togglePause();
+if(e.key==='h'||e.key==='H')useHint();
+if(e.key==='m'||e.key==='M')toggleMute();
+if(e.key==='Escape')tryExit();
+}
+});
+
+function tryExit(){
+confirmDialog('Να βγεις από το παιχνίδι; Η πρόοδός σου θα αποθηκευτεί.',function(){
+persistCurrent();showScreen('screen-player');renderPlayerList();
+});
+}
+function tryChangeTable(){
+confirmDialog('Αλλαγή προπαίδειας; Θα επιστρέψεις στην επιλογή.',function(){
+persistCurrent();goToTableScreen(false);
+});
+}
+function tryChangePlayer(){
+confirmDialog('Αλλαγή χρήστη;',function(){
+persistCurrent();state.currentPlayer=null;
+showScreen('screen-player');renderPlayerList();
+});
+}
+
+function exitApp(){
+confirmDialog('Να κλείσει εντελώς το παιχνίδι;',function(){
+try{window.close();}catch(e){}
+setTimeout(function(){try{window.open('','_self');window.close();}catch(e){}},100);
+document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(135deg,#1e3c72,#7e3af2);color:#fff;font-size:22px;font-weight:900;text-align:center;padding:20px;">Το παιχνίδι έκλεισε.<br>Μπορείς να κλείσεις αυτή την καρτέλα.</div>';
+});
+}
+
+function showHowTo(){
+openModal('<div class="modal-title">❓ Πώς παίζεται</div><div class="modal-text" style="text-align:left;font-size:13px;">1️⃣ Διάλεξε παίκτη.<br>2️⃣ Διάλεξε προπαίδεια (3–9).<br>3️⃣ Στο κέντρο βλέπεις έναν αριθμό-στόχο.<br>4️⃣ Βρες ποιο κουτί γύρω-γύρω δίνει αυτόν τον αριθμό.<br>5️⃣ Πάτα το σωστό! Κάθε σωστό = 10 πόντοι.<br>6️⃣ Αν απαντήσεις σε ≤ 3″, κερδίζεις +5 bonus.<br>7️⃣ Λάθος = −1 ζωή & −5 πόντοι.<br>8️⃣ Κάθε πίστα = 10 κουτιά.<br>9️⃣ Κάθε 10 πίστες ολοκληρώνεις ένα ζώο!<br>💡 Το κουμπί βοήθειας κοστίζει 5 πόντους.<br>🎨 Το χρώμα κάθε κουτιού δείχνει την προπαίδεια!<br>🔇 Πάτα το κουμπί σίγασης για να κλείσεις τον ήχο.<br>⏰ Αν περάσουν 60″, σου δείχνει τη σωστή απάντηση (χωρίς πόντους).<br>🔍 Το κουμπί «Μεγάλα» μεγαλώνει όλα τα στοιχεία.<br>⏱️ Μετά τον αρχικό χρόνο, οι πόντοι μειώνονται αναλογικά μέχρι τα 60″.</div><div class="modal-buttons"><button class="btn btn-primary" id="howClose">Κατάλαβα!</button></div>');
+$('howClose').onclick=closeModal;
+}
+
+$('addPlayerBtn').addEventListener('click',addPlayer);
+$('newPlayerName').addEventListener('keydown',function(e){if(e.key==='Enter')addPlayer();});
+$('tableBackBtn').addEventListener('click',function(){state.currentPlayer=null;showScreen('screen-player');renderPlayerList();});
+$('clearAllBtn').addEventListener('click',function(){
+confirmDialog('Να διαγραφούν ΟΛΟΙ οι παίκτες και τα σκορ τους;',function(){
+localStorage.removeItem(STORAGE_KEY);renderPlayerList();
+});
+});
+$('howToBtn').addEventListener('click',showHowTo);
+$('bigBtn').addEventListener('click',toggleBigButtons);
+$('badgesBtn').addEventListener('click',showBadgesModal);
+$('pauseBtn').addEventListener('click',togglePause);
+$('muteBtn').addEventListener('click',toggleMute);
+$('exitAppBtn').addEventListener('click',exitApp);
+$('btnHint').addEventListener('click',useHint);
+$('btnChangeTable').addEventListener('click',tryChangeTable);
+$('btnChangePlayer').addEventListener('click',tryChangePlayer);
+$('btnExit').addEventListener('click',tryExit);
+
+function init(){
+try{
+state.bigButtons=localStorage.getItem('mathGameBig')==='1';
+if(state.bigButtons)document.body.classList.add('big-buttons');
+state.muted=localStorage.getItem('mathGameMuted')==='1';
+if(state.muted){$('muteBtn').textContent='🔇';$('muteBtn').classList.add('muted');}
+}catch(e){}
+updateBigButton();
+renderPlayerList();
+resizeCanvas();
+/* Καταχώρηση Service Worker */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(function(reg) { console.log('SW registered:', reg.scope); })
+      .catch(function(err) { console.log('SW error:', err); });
+  });
+}
+}
+init();
+})();
+</script>
+</body>
+</html>
